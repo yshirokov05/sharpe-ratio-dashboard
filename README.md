@@ -1,5 +1,7 @@
 # Sharpe Ratio Dashboard
 
+**[Open the live app](https://yshirokov-sharpe-ratio.streamlit.app)** (hosted free on Streamlit Community Cloud; it may take a few seconds to wake up)
+
 Compares stocks on **risk-adjusted return**: not just how much each one went up, but how much it paid you for the bumps along the way. A stock that climbs steadily usually beats one that soars and crashes over the long run, and these numbers show it.
 
 For each ticker it pulls daily prices, computes daily returns, and reports:
