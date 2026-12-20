@@ -4,7 +4,8 @@ import matplotlib
 
 matplotlib.use("Agg")  # draw without needing a screen
 import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
+import numpy as np
+from matplotlib.ticker import LogLocator, PercentFormatter
 
 from . import metrics
 
@@ -54,21 +55,29 @@ def _lines(ax, frame, colors, benchmark):
 def _end_labels(ax, frame):
     """Name each line at its right end, nudging labels apart so they don't overlap."""
     last = frame.iloc[-1].dropna().sort_values()
-    low, high = ax.get_ylim()
+    log = ax.get_yscale() == "log"
+    to_axis = np.log10 if log else (lambda v: v)        # work in the axis's own spacing
+    from_axis = (lambda v: 10 ** v) if log else (lambda v: v)
+    low, high = to_axis(np.array(ax.get_ylim()))
     gap = (high - low) * 0.04  # minimum space between two labels
     positions = []
-    for value in last.values:
+    for value in to_axis(last.values):
         positions.append(value if not positions else max(value, positions[-1] + gap))
-    for name, y in zip(last.index, positions):
+    for name, y in zip(last.index, from_axis(np.array(positions))):
         ax.annotate(name, (frame.index[-1], y), xytext=(4, 0), textcoords="offset points",
                     va="center", fontsize=8, color=TEXT, annotation_clip=False)
 
 
 def growth_chart(returns, colors, benchmark=None):
     fig, ax = plt.subplots(figsize=(10, 5))
+    # Log scale: equal steps on the axis are equal percentage gains, so a stock that
+    # went up 40x doesn't flatten everything else into a line at the bottom.
+    ax.set_yscale("log")
     _lines(ax, metrics.growth_of_one_dollar(returns), colors, benchmark)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.2f}")
-    _style(ax, "Growth of $1")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:,.0f}" if v >= 1 else f"${v:,.2f}")
+    ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))  # ticks at $1, $2, $5, $10...
+    ax.yaxis.set_minor_formatter(lambda v, _: "")
+    _style(ax, "Growth of $1 (log scale)")
     fig.tight_layout()
     return fig
 
