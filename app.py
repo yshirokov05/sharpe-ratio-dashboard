@@ -72,7 +72,7 @@ c1, c2, c3, c4 = st.columns(4)
 card(c1, "Best Sharpe", best, f"{picks.loc[best, 'Sharpe']:.2f}", "Sharpe ratio")
 card(c2, "Best Sortino", picks["Sortino"].idxmax(), f"{picks['Sortino'].max():.2f}", "Sortino ratio",
      help="Like Sharpe, but only the down days count as risk.")
-card(c3, "Fastest growth", picks["CAGR"].idxmax(), f"{picks['CAGR'].max():.1%}", "a year (CAGR)")
+card(c3, "Fastest growth", picks["CAGR"].idxmax(), f"{picks['CAGR'].max():.1%}", "a year")
 card(c4, "Smallest drawdown", picks["Max Drawdown"].idxmax(), f"{picks['Max Drawdown'].max():.1%}",
      "worst fall", help="The biggest fall from a previous high to a later low.")
 
